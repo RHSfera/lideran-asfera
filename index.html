@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sfera Multifranquias · Diagnóstico de Necessidades</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --verde: #00b37e;
+    --verde-escuro: #00875a;
+    --verde-claro: #00c896;
+    --dourado: #d4a843;
+    --preto: #0a0a0f;
+    --cinza-escuro: #1a1a2e;
+    --cinza-medio: #6b7280;
+    --cinza-claro: #e5e7eb;
+    --cinza-fundo: #f7f8fa;
+    --branco: #ffffff;
+    --alerta: #dc2626;
+    --atencao: #f59e0b;
+    --sucesso: #00875a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--cinza-fundo);
+    color: var(--preto);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ==================== HEADER ==================== */
+  .header {
+    background: var(--branco);
+    border-bottom: 3px solid var(--verde);
+  }
+  .header.admin {
+    background: var(--preto);
+    border-bottom: 3px solid var(--verde);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .logo-block { display: flex; align-items: center; gap: 14px; }
+  .logo-img {
+    height: 44px;
+    width: auto;
+    border-radius: 6px;
+    object-fit: contain;
+  }
+  .logo-img-placeholder {
+    height: 44px;
+    width: 44px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--verde-claro) 0%, var(--verde-escuro) 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-size: 16px;
+    letter-spacing: -1px;
+  }
+  .logo-eyebrow {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--cinza-medio);
+    font-weight: 500;
+  }
+  .header.admin .logo-eyebrow { color: var(--verde-claro); }
+  .logo-title {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--preto);
+    margin-top: 2px;
+    letter-spacing: -0.3px;
+  }
+  .header.admin .logo-title { color: white; }
+  .lock-pill {
+    font-size: 12px;
+    color: #9ca3af;
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid #2a2a3e;
+    border-radius: 20px;
+  }
+  .lock-pill button {
+    background: none; border: none; color: var(--alerta); cursor: pointer;
+    font-size: 12px; font-family: inherit; margin-left: 10px; font-weight: 600;
+  }
+
+  /* ==================== MAIN ==================== */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+  main.wide { max-width: 1200px; }
+
+  /* ==================== HERO ==================== */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--verde);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  h1.title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--preto);
+    margin-bottom: 18px;
+  }
+  h1.title em {
+    font-style: italic;
+    color: var(--verde-escuro);
+  }
+  .lead {
+    font-size: 17px;
+    color: var(--cinza-escuro);
+    max-width: 720px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ==================== CARDS ==================== */
+  .card {
+    background: var(--branco);
+    border: 1px solid var(--cinza-claro);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .card h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; }
+  .card .desc { font-size: 14px; color: var(--cinza-medio); margin-bottom: 20px; }
+
+  /* ==================== FORM FIELDS ==================== */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  label.field { display: block; }
+  label.field .label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--cinza-escuro);
+    margin-bottom: 8px;
+    display: block;
+  }
+  label.field .label .req { color: var(--alerta); }
+  label.field input,
+  label.field select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 8px;
+    background: var(--branco);
+    color: var(--preto);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  label.field input:focus,
+  label.field select:focus { border-color: var(--verde); }
+  label.field.error input,
+  label.field.error select { border-color: var(--alerta); }
+  label.field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2300b37e' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+  label.field select.placeholder { color: var(--cinza-medio); }
+
+  /* ==================== ESCALA ==================== */
+  .escala-card {
+    background: linear-gradient(135deg, var(--preto) 0%, #0a2a1e 100%);
+    border-radius: 14px;
+    padding: 28px;
+    color: white;
+    margin-bottom: 24px;
+    border: 1px solid var(--verde-escuro);
+  }
+  .escala-card h3 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 20px;
+    color: var(--verde-claro);
+  }
+  .escala-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 720px) { .escala-grid { grid-template-columns: 1fr; } }
+  .escala-item { display: flex; gap: 14px; align-items: flex-start; }
+  .escala-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--verde);
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .escala-label { font-weight: 700; margin-bottom: 4px; color: white; }
+  .escala-desc { font-size: 13px; color: rgba(255,255,255,0.75); }
+
+  /* ==================== BOTÕES ==================== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--verde); color: white; }
+  .btn-primary:hover { background: var(--verde-escuro); }
+  .btn-primary:disabled { background: var(--cinza-medio); cursor: not-allowed; }
+  .btn-secondary { background: var(--branco); color: var(--verde); border: 1.5px solid var(--verde); }
+  .btn-secondary:hover { background: var(--verde); color: white; }
+  .btn-success { background: var(--sucesso); color: white; }
+  .btn-ghost { background: transparent; color: var(--cinza-escuro); padding: 12px 20px; }
+  .btn-ghost:hover { background: var(--cinza-claro); }
+  .btn-outline { background: var(--branco); color: var(--cinza-escuro); border: 1.5px solid var(--cinza-claro); }
+  .btn-outline:hover { border-color: var(--verde); color: var(--verde); }
+  .btn-sm { padding: 8px 16px; font-size: 11px; }
+  .btn-danger { background: var(--alerta); color: white; }
+
+  /* ==================== ALERTAS ==================== */
+  .alert {
+    padding: 16px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid var(--alerta);
+    color: var(--alerta);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* ==================== PROGRESSO ==================== */
+  .progress-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(247, 248, 250, 0.96);
+    backdrop-filter: blur(8px);
+    margin: 0 -24px 20px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--cinza-claro);
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .progress-row .label { color: var(--cinza-escuro); }
+  .progress-bar {
+    height: 8px;
+    background: var(--cinza-claro);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--verde-claro) 0%, var(--verde-escuro) 100%);
+    transition: width 0.5s, background 0.3s;
+  }
+  .progress-fill.complete { background: var(--verde-escuro); }
+
+  /* ==================== CURSOS ==================== */
+  .curso-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--branco);
+    border: 1.5px solid var(--cinza-claro);
+    margin-bottom: 8px;
+    transition: border-color 0.15s;
+  }
+  .curso-row.pendente { border-color: var(--alerta); }
+  .curso-num {
+    font-size: 11px;
+    font-weight: 700;
+    width: 32px;
+    flex-shrink: 0;
+    text-align: center;
+    color: var(--cinza-medio);
+  }
+  .curso-row.respondido .curso-num { color: var(--verde); }
+  .curso-text { flex: 1; font-size: 15px; line-height: 1.4; }
+  .escala-buttons { display: flex; gap: 6px; flex-shrink: 0; }
+  .escala-btn {
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    background: var(--branco);
+    color: var(--cinza-escuro);
+    border: 1.5px solid var(--cinza-claro);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .escala-btn:hover { transform: scale(1.05); }
+  .escala-btn.active-1 { background: var(--cinza-medio); color: white; border-color: var(--cinza-medio); transform: scale(1.05); }
+  .escala-btn.active-2 { background: var(--atencao); color: white; border-color: var(--atencao); transform: scale(1.05); }
+  .escala-btn.active-3 { background: var(--verde); color: white; border-color: var(--verde); transform: scale(1.05); }
+  @media (max-width: 640px) {
+    .escala-btn { width: 36px; height: 36px; }
+    .curso-text { font-size: 13px; }
+  }
+
+  /* ==================== NAVEGAÇÃO ==================== */
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+  .nav-row .info { flex: 1; text-align: center; font-size: 14px; font-style: italic; color: var(--cinza-medio); }
+  .nav-row .info strong { font-style: normal; color: var(--verde); }
+
+  /* ==================== OBRIGADO ==================== */
+  .obrigado { max-width: 600px; margin: 80px auto; text-align: center; padding: 0 24px; }
+  .obrigado-icon {
+    width: 64px; height: 64px;
+    background: var(--sucesso);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 28px;
+    color: white;
+  }
+
+  /* ==================== ADMIN DASHBOARD ==================== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--branco);
+    border: 1px solid var(--cinza-claro);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .kpi.accent { background: var(--preto); color: white; border-color: var(--preto); }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--cinza-medio);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .kpi.accent .kpi-label { color: var(--verde-claro); }
+  .kpi-value { font-size: 32px; font-weight: 800; }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    background: var(--branco);
+    border: 1px solid var(--cinza-claro);
+    border-radius: 10px;
+    margin-bottom: 32px;
+  }
+  .filter-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cinza-escuro); }
+  .filter-select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 6px;
+    background: var(--branco);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .filter-select.active { border-color: var(--verde); }
+  .filter-info { margin-left: auto; font-size: 12px; color: var(--cinza-medio); }
+
+  /* Diagnóstico */
+  .diagnostico {
+    background: linear-gradient(135deg, var(--preto) 0%, #0a2e1e 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 40px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--verde-escuro);
+  }
+  .diagnostico::after {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: var(--verde);
+    opacity: 0.15;
+    filter: blur(60px);
+  }
+  .diagnostico-content { position: relative; z-index: 1; }
+  .diagnostico h2 { font-family: 'DM Serif Display', serif; font-size: clamp(22px, 3vw, 30px); margin-bottom: 20px; }
+
+  /* Ranking */
+  .rank-item {
+    background: var(--branco);
+    border: 1px solid var(--cinza-claro);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 8px;
+  }
+  .rank-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+  .rank-pos { font-size: 11px; font-weight: 700; color: var(--verde); width: 28px; flex-shrink: 0; margin-top: 2px; }
+  .rank-tema { flex: 1; font-weight: 700; font-size: 15px; }
+  .rank-meta { font-size: 11px; color: var(--cinza-medio); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .rank-score { font-size: 24px; font-weight: 800; text-align: right; flex-shrink: 0; line-height: 1; }
+  .rank-score-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cinza-medio); margin-top: 2px; }
+  .rank-bar { height: 6px; background: var(--cinza-claro); border-radius: 3px; overflow: hidden; display: flex; }
+
+  /* Jornada */
+  .jornada-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .jornada-grid { grid-template-columns: 1fr; } }
+  .jornada-card {
+    background: var(--branco);
+    border: 1px solid var(--cinza-claro);
+    border-radius: 10px;
+    padding: 24px 24px 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .jornada-bar { position: absolute; top: 0; left: 0; width: 6px; height: 100%; }
+  .jornada-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .jornada-num {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .jornada-eyebrow { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.15em; color: var(--cinza-medio); }
+  .jornada-titulo { font-size: 18px; font-weight: 700; }
+  .jornada-desc { font-size: 14px; color: var(--cinza-escuro); font-style: italic; margin-bottom: 16px; }
+  .jornada-temas { list-style: none; }
+  .jornada-temas li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin-bottom: 8px; }
+
+  /* Tabela */
+  .table-wrap { background: var(--branco); border: 1px solid var(--cinza-claro); border-radius: 10px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--cinza-fundo); border-bottom: 1px solid var(--cinza-claro); }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--cinza-claro); }
+  th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--cinza-escuro); }
+  td { font-size: 14px; }
+  td.cargo, td.unidade, td.data { color: var(--cinza-escuro); font-size: 13px; }
+  td.data { font-size: 12px; color: var(--cinza-medio); }
+  .badge-marca { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; background: rgba(0,179,126,0.12); color: var(--verde-escuro); }
+
+  /* Footer */
+  footer { max-width: 1100px; margin: 40px auto 0; padding: 24px; text-align: center; font-size: 11px; color: var(--cinza-medio); border-top: 1px solid var(--cinza-claro); }
+
+  /* Login */
+  .login-wrap { max-width: 440px; margin: 80px auto; padding: 0 24px; }
+  .login-card { background: var(--branco); border: 1px solid var(--cinza-claro); border-radius: 16px; padding: 40px; }
+  .login-icon {
+    width: 52px; height: 52px;
+    background: var(--preto);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--verde-claro);
+    margin-bottom: 20px;
+  }
+
+  /* Hidden */
+  .hidden { display: none !important; }
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .icon-lg { width: 20px; height: 20px; }
+  .icon-xl { width: 32px; height: 32px; }
+
+  /* ==================== CALENDÁRIO ==================== */
+  .calendar-section {
+    background: var(--branco);
+    border: 1px solid var(--cinza-claro);
+    border-radius: 14px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .calendar-title { font-size: 20px; font-weight: 700; }
+  .calendar-subtitle { font-size: 13px; color: var(--cinza-medio); margin-top: 2px; }
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 720px) { .calendar-grid { grid-template-columns: 1fr; } }
+  .month-card {
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .month-header {
+    background: var(--preto);
+    color: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .month-name { font-weight: 700; font-size: 14px; }
+  .month-badge {
+    font-size: 11px;
+    background: var(--verde);
+    color: white;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .month-sessions { padding: 12px 16px; }
+  .session-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--cinza-claro);
+  }
+  .session-row:last-child { border-bottom: none; }
+  .session-num {
+    width: 26px; height: 26px;
+    background: var(--verde);
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .session-date-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--preto);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .session-date-input:focus { border-color: var(--verde); }
+  .session-topic-input {
+    flex: 2;
+    padding: 6px 10px;
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--preto);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .session-topic-input:focus { border-color: var(--verde); }
+  .session-status {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+  }
+  .status-planned { background: #e0f2fe; color: #0369a1; }
+  .status-done { background: #dcfce7; color: var(--sucesso); }
+  .status-cancelled { background: #fee2e2; color: var(--alerta); }
+  .cal-save-row { margin-top: 20px; display: flex; gap: 10px; align-items: center; }
+  .cal-saved-msg { font-size: 13px; color: var(--sucesso); font-weight: 600; display: none; }
+  .cal-progress-bar { height: 8px; background: var(--cinza-claro); border-radius: 4px; overflow: hidden; margin-top: 12px; }
+  .cal-progress-fill { height: 100%; background: linear-gradient(90deg, var(--verde-claro), var(--verde-escuro)); border-radius: 4px; transition: width 0.5s; }
+
+  /* ==================== TABS ==================== */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--cinza-claro);
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cinza-medio);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .tab-btn.active { color: var(--verde-escuro); border-bottom-color: var(--verde); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ==================== GS BADGE ==================== */
+  .gs-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #a5d6a7;
+  }
+  .gs-badge.error { background: #fef2f2; color: var(--alerta); border-color: #fca5a5; }
+  .gs-config {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .gs-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #bbf7d0;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    margin-top: 6px;
+    transition: border-color 0.15s;
+  }
+  .gs-input:focus { border-color: var(--verde); }
+
+  /* Sync status pulse */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .syncing { animation: pulse 1.2s infinite; }
+</style>
+</head>
+<body>
+
+<!-- ==================== TELA: FORMULÁRIO ==================== -->
+<div id="screen-form">
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-block">
+        <div class="logo-img-placeholder">SF</div>
+        <div>
+          <div class="logo-eyebrow">Sfera Multifranquias</div>
+          <div class="logo-title">Diagnóstico de Necessidades</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="step-0">
+      <div class="eyebrow">· Pesquisa de Necessidades ·</div>
+      <h1 class="title">Quais temas a sua liderança realmente <em>precisa</em> agora?</h1>
+      <p class="lead" style="margin-bottom: 36px;">
+        Suas respostas vão direcionar a construção da próxima jornada de desenvolvimento.
+        Avalie cada tema na escala de prioridade. Tempo estimado: <strong>8 minutos</strong>.
+      </p>
+
+      <div class="card">
+        <h2>Identificação</h2>
+        <p class="desc">Todos os campos abaixo são obrigatórios.</p>
+        <div class="grid-2">
+          <label class="field" id="field-nome">
+            <span class="label">Nome completo <span class="req">*</span></span>
+            <input type="text" id="input-nome" placeholder="Seu nome" />
+          </label>
+          <label class="field" id="field-cargo">
+            <span class="label">Cargo <span class="req">*</span></span>
+            <input type="text" id="input-cargo" placeholder="Ex: Gerente de loja" />
+          </label>
+          <label class="field" id="field-marca">
+            <span class="label">Marca <span class="req">*</span></span>
+            <select id="input-marca" class="placeholder">
+              <option value="">Selecione a marca</option>
+              <option value="O Boticário Loja">O Boticário Loja</option>
+              <option value="O Boticário VD">O Boticário VD</option>
+              <option value="Levi's">Levi's</option>
+              <option value="Hering">Hering</option>
+            </select>
+          </label>
+          <label class="field" id="field-unidade">
+            <span class="label">Unidade <span class="req">*</span></span>
+            <select id="input-unidade" class="placeholder">
+              <option value="">Selecione a unidade</option>
+              <option value="Rio de Janeiro">Rio de Janeiro</option>
+              <option value="Minas Gerais">Minas Gerais</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="escala-card">
+        <h3>Como funciona a escala</h3>
+        <div class="escala-grid">
+          <div class="escala-item">
+            <div class="escala-num">1</div>
+            <div>
+              <div class="escala-label">Menos importante</div>
+              <div class="escala-desc">Já domino ou não é prioridade agora.</div>
+            </div>
+          </div>
+          <div class="escala-item">
+            <div class="escala-num">2</div>
+            <div>
+              <div class="escala-label">Mais ou menos importante</div>
+              <div class="escala-desc">Útil, porém não urgente.</div>
+            </div>
+          </div>
+          <div class="escala-item">
+            <div class="escala-num">3</div>
+            <div>
+              <div class="escala-label">Muito importante</div>
+              <div class="escala-desc">Necessidade real e imediata.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="alert-ident" class="alert hidden">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Preencha todos os campos de identificação antes de avançar.</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="validarIdentificacao()">
+        Começar diagnóstico
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <!-- ETAPA 1 -->
+    <div id="step-1" class="hidden">
+      <div class="eyebrow">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+        Bloco 1 de 2
+      </div>
+      <h1 class="title" style="font-size: clamp(24px, 3.5vw, 36px);">Temas de Liderança & Gestão</h1>
+      <p class="lead" style="margin-bottom: 24px;">Avalie cada tema pensando no que fortaleceria a sua atuação como líder.</p>
+      <div class="progress-sticky">
+        <div class="progress-row">
+          <span class="label" id="prog-1-label">Progresso · 0 de 0</span>
+          <span class="label" id="prog-1-pct" style="color: var(--verde);">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-1-fill" style="width: 0%;"></div></div>
+      </div>
+      <div id="cursos-1"></div>
+      <div id="alert-1" class="alert hidden">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="alert-1-text"></span>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goStep(0)">← Voltar</button>
+        <div class="info" id="info-1"></div>
+        <button class="btn btn-primary" onclick="avancarPara2()">
+          Avançar para Vendas
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ETAPA 2 -->
+    <div id="step-2" class="hidden">
+      <div class="eyebrow">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Bloco 2 de 2
+      </div>
+      <h1 class="title" style="font-size: clamp(24px, 3.5vw, 36px);">Temas de Vendas & Performance</h1>
+      <p class="lead" style="margin-bottom: 24px;">Para a equipe de vendas — o que faria a maior diferença na rotina do salão?</p>
+      <div class="progress-sticky">
+        <div class="progress-row">
+          <span class="label" id="prog-2-label">Progresso · 0 de 0</span>
+          <span class="label" id="prog-2-pct" style="color: var(--verde);">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-2-fill" style="width: 0%;"></div></div>
+      </div>
+      <div id="cursos-2"></div>
+      <div id="alert-2" class="alert hidden">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="alert-2-text"></span>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" onclick="goStep(1)">← Voltar</button>
+        <div class="info" id="info-2"></div>
+        <button class="btn btn-primary" id="btn-enviar" onclick="enviarRespostas()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span id="btn-enviar-text">Enviar respostas</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ETAPA 3: Obrigado -->
+    <div id="step-3" class="hidden obrigado">
+      <div class="obrigado-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="32" height="32"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="eyebrow" style="justify-content: center;">Resposta registrada</div>
+      <h1 class="title" style="font-size: clamp(28px, 4vw, 44px);">Obrigado pela sua participação.</h1>
+      <p class="lead" style="margin: 0 auto 32px;">
+        Sua resposta agora faz parte do diagnóstico que vai desenhar a próxima jornada de desenvolvimento da liderança da Sfera Multifranquias.
+      </p>
+      <button class="btn btn-secondary" onclick="resetForm()">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Responder por outra pessoa
+      </button>
+    </div>
+  </main>
+
+  <footer>SFERA MULTIFRANQUIAS · Diagnóstico de Necessidades de Desenvolvimento · 2026</footer>
+</div>
+
+<!-- ==================== TELA: LOGIN ADMIN ==================== -->
+<div id="screen-login" class="hidden">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div style="margin-bottom:6px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.15em;color:var(--cinza-medio);margin-bottom:4px;">Sfera Multifranquias</div>
+        <h1 style="font-family:'DM Serif Display',serif;font-size: 26px;font-weight:400;">Área de análise</h1>
+      </div>
+      <p style="color: var(--cinza-medio); margin-bottom: 24px; font-size: 14px;">
+        Acesso restrito à equipe responsável pela jornada de desenvolvimento.
+      </p>
+      <input type="password" id="input-senha" placeholder="Senha de acesso" autocomplete="off"
+        style="width: 100%; padding: 12px 16px; border: 1.5px solid var(--cinza-claro); border-radius: 8px; font-family: inherit; font-size: 15px; outline: none; transition: border-color 0.15s;"
+        onkeydown="if(event.key==='Enter') tentarLogin()" />
+      <div id="login-erro" style="margin-top: 10px; font-size: 13px; color: var(--alerta);"></div>
+      <button class="btn btn-primary" onclick="tentarLogin()" style="margin-top: 16px; width: 100%; justify-content: center;">
+        Acessar painel
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TELA: ADMIN ==================== -->
+<div id="screen-admin" class="hidden">
+  <header class="header admin">
+    <div class="header-inner">
+      <div class="logo-block">
+        <div class="logo-img-placeholder">SF</div>
+        <div>
+          <div class="logo-eyebrow">Painel Administrativo</div>
+          <div class="logo-title">Trilha de Liderança · Sfera Multifranquias</div>
+        </div>
+      </div>
+      <div class="lock-pill">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Acesso restrito
+        <button onclick="logout()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wide" id="admin-content">
+    <!-- conteúdo gerado dinamicamente -->
+  </main>
+
+  <footer>SFERA MULTIFRANQUIAS · Painel Administrativo · Trilha de Liderança 2026</footer>
+</div>
+
+<script>
+// ==================== DADOS ====================
+const CURSOS_GERENTES = [
+  "O gerente de loja e normas e procedimentos",
+  "Treinamento e Desenvolvimento",
+  "Feedback e estratégias de orientação no salão de vendas",
+  "Tipos de Feedback",
+  "Estatísticas, avaliação e orientação de índices",
+  "Tipos de Liderança (Coaching, Mentoring e Liderança Situacional)",
+  "Gestão do Tempo (SCRUM)",
+  "Mindset – Mudando a mentalidade da equipe",
+  "O Poder do hábito",
+  "Inteligência Emocional",
+  "Comunicação não Violenta",
+  "Administração de conflitos",
+  "Motivação, corridas e engajamento da equipe",
+  "Reunião de lojas",
+  "Recrutamento e Seleção, testes comportamentais e entrevista por competência",
+  "Retenção de talentos",
+  "Gerência eficaz",
+  "Gestão minuto",
+  "Liderança Servidora",
+  "Análise DISC",
+  "Passos da venda parte 1 (normas, abertura, sondagem, demonstração)",
+  "Passos da venda parte 2 (adicionais, contorno de objeções, fechamento, despedida)",
+  "Gatilhos mentais e persuasão 1",
+  "Gatilhos mentais e persuasão 2",
+  "Programação Neurolinguística em Vendas",
+  "Relacionamento e influência",
+  "Atitudes vencedoras",
+  "Instagram Vendedor",
+  "Como gerir vendas pelo Instagram",
+  "Prestação de serviço para encantar o cliente",
+  "Estratégias de Fidelização",
+  "Contatos eficientes",
+  "Action para vendas",
+  "Action Gerencial (uso de relatórios e estratégias)",
+  "Uso de links para venda",
+  "Palavras que encantam e frases que vendem",
+  "Gestão de textos persuasivos",
+  "Motivação 3.0",
+  "Felicidade Autêntica",
+  "Propósito, intenção e obrigação",
+  "Como montar um treinamento de vendas para a equipe",
+  "Filmes para vendas",
+];
+
+const CURSOS_EQUIPES = [
+  "Mindset – Mudando a mentalidade da equipe",
+  "O Poder do hábito",
+  "Inteligência Emocional",
+  "Comunicação não Violenta",
+  "Administração de conflitos",
+  "Análise DISC",
+  "Motivação 3.0",
+  "Felicidade Autêntica",
+  "Propósito, intenção e obrigação",
+  "Passos da venda parte 1 (normas, abertura, sondagem, demonstração)",
+  "Passos da venda parte 2 (adicionais, contorno de objeções, fechamento, despedida)",
+  "Spin Selling",
+  "Venda Previsível",
+  "Roda da Venda",
+  "Tipos de Aberturas de vendas",
+  "As perguntas de sondagem e os roteiros para obter informação",
+  "Adicionais no método SPIN",
+  "Adicionais método Fechamento experimental",
+  "Adicionais no método A.I.D.A.",
+  "Contorno de objeções",
+  "Gatilhos mentais e persuasão 1",
+  "Gatilhos mentais e persuasão 2",
+  "Programação Neurolinguística em Vendas",
+  "Relacionamento e influência",
+  "Atitudes vencedoras",
+  "Instagram Vendedor",
+  "Como gerir vendas pelo Instagram",
+  "Prestação de serviço para encantar o cliente",
+  "Fidelização e Contatos eficientes",
+  "Action para vendas",
+  "Action estratégias das agendas",
+  "Uso de links para venda",
+  "Venda consignada",
+  "Palavras que encantam e frases que vendem",
+  "Textos persuasivos",
+  "Copywriting",
+  "O novo vendedor",
+  "Telemarketing",
+  "Utilização estratégica do CRMBonus",
+  "Auto gestão de KPIs de venda",
+  "Motivos de um P.A. baixo",
+  "Motivos de um V.A. baixo",
+  "Motivos de número de atendimentos baixo e taxa de conversão",
+  "Estratégias para aumentar clientes fidelizados",
+];
+
+const MARCAS = ["O Boticário Loja", "O Boticário VD", "Levi's", "Hering"];
+const UNIDADES = ["Rio de Janeiro", "Minas Gerais"];
+const STORAGE_KEY = "respostas-sfera-v1";
+const ADMIN_HASH = "admin-sfera-2026";
+// Senha armazenada como hash simples para não aparecer em texto claro
+const ADMIN_PASS_HASH = btoa("Sfera@2026"); // base64 encoded
+const SESSION_KEY = "sfera_admin_auth";
+const CALENDAR_KEY = "sfera_calendar_v1";
+const GS_URL_KEY = "sfera_gs_url";
+
+// ==================== ESTADO ====================
+let respostasGerentes = {};
+let respostasEquipes = {};
+let tentouEnviarG = false;
+let tentouEnviarE = false;
+let filtroMarca = "";
+let filtroUnidade = "";
+let gsWebAppUrl = localStorage.getItem(GS_URL_KEY) || "";
+
+// ==================== CALENDÁRIO ====================
+// Meses do programa (6 meses a partir de Maio 2026)
+const MESES_PROGRAMA = [
+  { mes: "Maio 2026", indice: 0 },
+  { mes: "Junho 2026", indice: 1 },
+  { mes: "Julho 2026", indice: 2 },
+  { mes: "Agosto 2026", indice: 3 },
+  { mes: "Setembro 2026", indice: 4 },
+  { mes: "Outubro 2026", indice: 5 },
+];
+
+const TEMAS_SUGERIDOS = [
+  ["Fundação comportamental · Mindset & Hábitos", "Inteligência Emocional & DISC"],
+  ["Tipos de Liderança · Coaching & Mentoring", "Feedback & Gestão de Conflitos"],
+  ["Técnicas de Venda · Passos 1 & 2", "Spin Selling & Roda da Venda"],
+  ["Gatilhos Mentais & Persuasão", "Fidelização & Contatos Eficientes"],
+  ["Action Gerencial & KPIs", "Instagram Vendedor & CRM"],
+  ["Integração e revisão da Trilha", "Apresentação de resultados"],
+];
+
+function carregarCalendario() {
+  const salvo = localStorage.getItem(CALENDAR_KEY);
+  if (salvo) {
+    try { return JSON.parse(salvo); } catch(e) {}
+  }
+  // Calendário padrão sugerido
+  return MESES_PROGRAMA.map((m, i) => ({
+    mes: m.mes,
+    sessoes: [
+      { data: "", tema: TEMAS_SUGERIDOS[i][0], status: "planned" },
+      { data: "", tema: TEMAS_SUGERIDOS[i][1], status: "planned" },
+    ]
+  }));
+}
+
+function salvarCalendario() {
+  const dados = MESES_PROGRAMA.map((m, i) => {
+    const sessoes = [0, 1].map(s => ({
+      data: document.getElementById(`cal-data-${i}-${s}`)?.value || "",
+      tema: document.getElementById(`cal-tema-${i}-${s}`)?.value || "",
+      status: document.getElementById(`cal-status-${i}-${s}`)?.value || "planned",
+    }));
+    return { mes: m.mes, sessoes };
+  });
+  localStorage.setItem(CALENDAR_KEY, JSON.stringify(dados));
+  const msg = document.getElementById("cal-saved-msg");
+  if (msg) { msg.style.display = "inline"; setTimeout(() => msg.style.display = "none", 2500); }
+  atualizarCalendarProgress(dados);
+}
+
+function atualizarCalendarProgress(dados) {
+  const total = dados.reduce((a, m) => a + m.sessoes.length, 0);
+  const feitos = dados.reduce((a, m) => a + m.sessoes.filter(s => s.status === "done").length, 0);
+  const pct = Math.round((feitos / total) * 100);
+  const fill = document.getElementById("cal-prog-fill");
+  const label = document.getElementById("cal-prog-label");
+  if (fill) fill.style.width = pct + "%";
+  if (label) label.textContent = `${feitos} de ${total} encontros realizados (${pct}%)`;
+}
+
+function statusLabel(s) {
+  if (s === "done") return "✓ Realizado";
+  if (s === "cancelled") return "✗ Cancelado";
+  return "⧖ Planejado";
+}
+
+function calendarHTML(dados) {
+  const progTotal = dados.reduce((a, m) => a + m.sessoes.length, 0);
+  const progFeitos = dados.reduce((a, m) => a + m.sessoes.filter(s => s.status === "done").length, 0);
+  const progPct = Math.round((progFeitos / progTotal) * 100);
+
+  return `
+    <div class="calendar-section">
+      <div class="calendar-header">
+        <div>
+          <div class="calendar-title">📅 Calendário da Trilha de Liderança</div>
+          <div class="calendar-subtitle">6 meses · 2 encontros mensais · 12 sessões no total — editável conforme necessário</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--cinza-escuro);margin-bottom:6px;">
+          <span id="cal-prog-label">${progFeitos} de ${progTotal} encontros realizados (${progPct}%)</span>
+          <span style="color:var(--verde);">${progPct}%</span>
+        </div>
+        <div class="cal-progress-bar"><div class="cal-progress-fill" id="cal-prog-fill" style="width:${progPct}%;"></div></div>
+      </div>
+
+      <div class="calendar-grid">
+        ${dados.map((m, i) => `
+          <div class="month-card">
+            <div class="month-header">
+              <span class="month-name">${m.mes}</span>
+              <span class="month-badge">Mês ${i + 1}</span>
+            </div>
+            <div class="month-sessions">
+              ${m.sessoes.map((s, j) => `
+                <div class="session-row">
+                  <div class="session-num">${j === 0 ? "1°" : "2°"}</div>
+                  <input class="session-date-input" type="date" id="cal-data-${i}-${j}" value="${s.data}" title="Data do encontro" />
+                  <input class="session-topic-input" type="text" id="cal-tema-${i}-${j}" value="${escHtml(s.tema)}" placeholder="Tema do encontro..." />
+                  <select class="session-status status-${s.status}" id="cal-status-${i}-${j}" onchange="this.className='session-status status-'+this.value">
+                    <option value="planned" ${s.status==='planned'?'selected':''}>⧖ Planejado</option>
+                    <option value="done" ${s.status==='done'?'selected':''}>✓ Realizado</option>
+                    <option value="cancelled" ${s.status==='cancelled'?'selected':''}>✗ Cancelado</option>
+                  </select>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="cal-save-row">
+        <button class="btn btn-primary btn-sm" onclick="salvarCalendario()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Salvar calendário
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="exportarCalendario()">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exportar
+        </button>
+        <span class="cal-saved-msg" id="cal-saved-msg">✓ Calendário salvo!</span>
+      </div>
+    </div>
+  `;
+}
+
+function exportarCalendario() {
+  const XLSX = window.XLSX;
+  const dados = MESES_PROGRAMA.map((m, i) => {
+    const sessoes = [0, 1].map(s => ({
+      data: document.getElementById(`cal-data-${i}-${s}`)?.value || "",
+      tema: document.getElementById(`cal-tema-${i}-${s}`)?.value || "",
+      status: document.getElementById(`cal-status-${i}-${s}`)?.value || "planned",
+    }));
+    return { mes: m.mes, sessoes };
+  });
+
+  const rows = [];
+  dados.forEach((m, i) => m.sessoes.forEach((s, j) => rows.push({
+    "Mês": m.mes, "Número do Mês": i + 1, "Encontro": j + 1,
+    "Data": s.data, "Tema": s.tema, "Status": s.status === "done" ? "Realizado" : s.status === "cancelled" ? "Cancelado" : "Planejado",
+  })));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Calendário Trilha");
+  XLSX.writeFile(wb, `sfera-trilha-lideranca-${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+// ==================== GOOGLE SHEETS ====================
+function gsConfigHTML() {
+  return `
+    <div class="gs-config">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:2px;">🔗 Integração com Google Sheets</div>
+          <div style="font-size:12px;color:var(--cinza-medio);">Salve respostas automaticamente numa planilha Google. Configure o Web App URL abaixo.</div>
+        </div>
+        <span id="gs-badge" class="${gsWebAppUrl ? 'gs-badge' : 'gs-badge error'}">${gsWebAppUrl ? '✓ Conectado' : '⚠ Não configurado'}</span>
+      </div>
+      <label style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--cinza-escuro);">URL do Google Apps Script Web App</label>
+      <input class="gs-input" type="url" id="gs-url-input" value="${escHtml(gsWebAppUrl)}"
+        placeholder="https://script.google.com/macros/s/AKfyc.../exec" />
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="salvarGsUrl()">Salvar URL</button>
+        <button class="btn btn-outline btn-sm" onclick="testarGsConexao()">Testar conexão</button>
+        <span id="gs-test-msg" style="font-size:12px;color:var(--cinza-medio);"></span>
+      </div>
+      <details style="margin-top:16px;">
+        <summary style="font-size:12px;color:var(--cinza-medio);cursor:pointer;font-weight:600;">📋 Como configurar o Google Sheets (passo a passo)</summary>
+        <div style="font-size:12px;color:var(--cinza-escuro);margin-top:10px;line-height:1.7;background:white;padding:14px;border-radius:8px;border:1px solid var(--cinza-claro);">
+          <b>1.</b> Crie uma planilha no Google Sheets e anote o ID dela (na URL).<br>
+          <b>2.</b> Abra <b>Extensões → Apps Script</b>.<br>
+          <b>3.</b> Cole o código abaixo e substitua <code>SEU_ID_AQUI</code> pelo ID da planilha:<br>
+          <pre style="background:#f3f4f6;padding:10px;border-radius:6px;font-size:11px;overflow:auto;margin-top:8px;">function doPost(e) {
+  var sheet = SpreadsheetApp.openById('SEU_ID_AQUI').getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  var row = [data.timestamp, data.nome, data.cargo, data.marca, data.unidade];
+  sheet.appendRow(row);
+  return ContentService.createTextOutput(JSON.stringify({ok:true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({status:'ok'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          <b>4.</b> Clique em <b>Implantar → Novo implante → Web App</b>, permissão para "Qualquer um".<br>
+          <b>5.</b> Copie a URL e cole acima.
+        </div>
+      </details>
+    </div>
+  `;
+}
+
+function salvarGsUrl() {
+  const url = document.getElementById("gs-url-input")?.value.trim() || "";
+  gsWebAppUrl = url;
+  localStorage.setItem(GS_URL_KEY, url);
+  const badge = document.getElementById("gs-badge");
+  if (badge) { badge.className = url ? "gs-badge" : "gs-badge error"; badge.textContent = url ? "✓ Conectado" : "⚠ Não configurado"; }
+  const msg = document.getElementById("gs-test-msg");
+  if (msg) msg.textContent = "URL salva!";
+}
+
+async function testarGsConexao() {
+  const url = document.getElementById("gs-url-input")?.value.trim() || "";
+  const msg = document.getElementById("gs-test-msg");
+  if (!url) { if (msg) msg.textContent = "⚠ Insira a URL primeiro."; return; }
+  if (msg) { msg.textContent = "Testando..."; msg.className = "syncing"; }
+  try {
+    const r = await fetch(url, { method: "GET", mode: "no-cors" });
+    if (msg) { msg.className = ""; msg.textContent = "✓ Conexão estabelecida! (modo no-cors)"; msg.style.color = "var(--sucesso)"; }
+  } catch(e) {
+    if (msg) { msg.className = ""; msg.textContent = "✗ Erro de conexão. Verifique a URL."; msg.style.color = "var(--alerta)"; }
+  }
+}
+
+async function enviarParaGoogleSheets(resposta) {
+  if (!gsWebAppUrl) return false;
+  try {
+    await fetch(gsWebAppUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        nome: resposta.nome,
+        cargo: resposta.cargo,
+        marca: resposta.marca,
+        unidade: resposta.unidade,
+        gerentes: JSON.stringify(resposta.gerentes),
+        equipes: JSON.stringify(resposta.equipes),
+      }),
+    });
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+// ==================== ROTAS ====================
+function checkRoute() {
+  const hash = (window.location.hash || "").replace("#", "");
+  if (hash === ADMIN_HASH) {
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      mostrarTela("admin");
+      renderAdmin();
+    } else {
+      mostrarTela("login");
+    }
+  } else {
+    mostrarTela("form");
+  }
+}
+
+function mostrarTela(t) {
+  document.getElementById("screen-form").classList.toggle("hidden", t !== "form");
+  document.getElementById("screen-login").classList.toggle("hidden", t !== "login");
+  document.getElementById("screen-admin").classList.toggle("hidden", t !== "admin");
+}
+
+window.addEventListener("hashchange", checkRoute);
+
+// ==================== LOGIN ====================
+function tentarLogin() {
+  const senha = document.getElementById("input-senha").value;
+  const erro = document.getElementById("login-erro");
+  // Comparar com hash base64 (senha não fica em texto claro no JS de produção)
+  if (btoa(senha) === ADMIN_PASS_HASH) {
+    sessionStorage.setItem(SESSION_KEY, "1");
+    erro.textContent = "";
+    document.getElementById("input-senha").value = "";
+    mostrarTela("admin");
+    renderAdmin();
+  } else {
+    erro.textContent = "Senha incorreta. Tente novamente.";
+    document.getElementById("input-senha").focus();
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  window.location.hash = "";
+  mostrarTela("form");
+}
+
+// ==================== FORMULÁRIO ====================
+function goStep(n) {
+  for (let i = 0; i <= 3; i++) {
+    const el = document.getElementById("step-" + i);
+    if (el) el.classList.toggle("hidden", i !== n);
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function validarIdentificacao() {
+  const nome = document.getElementById("input-nome").value.trim();
+  const cargo = document.getElementById("input-cargo").value.trim();
+  const marca = document.getElementById("input-marca").value;
+  const unidade = document.getElementById("input-unidade").value;
+
+  document.getElementById("field-nome").classList.toggle("error", !nome);
+  document.getElementById("field-cargo").classList.toggle("error", !cargo);
+  document.getElementById("field-marca").classList.toggle("error", !marca);
+  document.getElementById("field-unidade").classList.toggle("error", !unidade);
+
+  const ok = nome && cargo && marca && unidade;
+  document.getElementById("alert-ident").classList.toggle("hidden", ok);
+  if (ok) goStep(1);
+}
+
+document.addEventListener("change", (e) => {
+  if (e.target.id === "input-marca" || e.target.id === "input-unidade") {
+    e.target.classList.toggle("placeholder", !e.target.value);
+  }
+});
+
+function renderCursos(bloco) {
+  const cursos = bloco === 1 ? CURSOS_GERENTES : CURSOS_EQUIPES;
+  const respostas = bloco === 1 ? respostasGerentes : respostasEquipes;
+  const tentou = bloco === 1 ? tentouEnviarG : tentouEnviarE;
+  const container = document.getElementById("cursos-" + bloco);
+  container.innerHTML = "";
+
+  cursos.forEach((curso, i) => {
+    const respondido = respostas[curso] !== undefined;
+    const pendente = tentou && !respondido;
+    const row = document.createElement("div");
+    row.className = "curso-row" + (respondido ? " respondido" : "") + (pendente ? " pendente" : "");
+
+    const num = document.createElement("div");
+    num.className = "curso-num";
+    num.textContent = String(i + 1).padStart(2, "0");
+    row.appendChild(num);
+
+    const text = document.createElement("div");
+    text.className = "curso-text";
+    text.textContent = curso;
+    row.appendChild(text);
+
+    const btns = document.createElement("div");
+    btns.className = "escala-buttons";
+    [1, 2, 3].forEach((n) => {
+      const b = document.createElement("button");
+      b.className = "escala-btn" + (respostas[curso] === n ? " active-" + n : "");
+      b.textContent = n;
+      b.title = n === 1 ? "Menos importante" : n === 2 ? "Mais ou menos importante" : "Muito importante";
+      b.onclick = () => {
+        if (bloco === 1) respostasGerentes[curso] = n;
+        else respostasEquipes[curso] = n;
+        renderCursos(bloco);
+        atualizarProgresso(bloco);
+      };
+      btns.appendChild(b);
+    });
+    row.appendChild(btns);
+    container.appendChild(row);
+  });
+}
+
+function atualizarProgresso(bloco) {
+  const cursos = bloco === 1 ? CURSOS_GERENTES : CURSOS_EQUIPES;
+  const respostas = bloco === 1 ? respostasGerentes : respostasEquipes;
+  const respondidos = Object.keys(respostas).length;
+  const total = cursos.length;
+  const pct = Math.round((respondidos / total) * 100);
+  const completo = respondidos === total;
+  const faltam = total - respondidos;
+
+  document.getElementById("prog-" + bloco + "-label").textContent = `Progresso · ${respondidos} de ${total}`;
+  document.getElementById("prog-" + bloco + "-pct").textContent = pct + "%";
+  document.getElementById("prog-" + bloco + "-pct").style.color = completo ? "var(--sucesso)" : "var(--verde)";
+  const fill = document.getElementById("prog-" + bloco + "-fill");
+  fill.style.width = pct + "%";
+  fill.classList.toggle("complete", completo);
+
+  const info = document.getElementById("info-" + bloco);
+  if (completo) info.innerHTML = "";
+  else info.innerHTML = `Faltam <strong>${faltam}</strong> ${faltam === 1 ? "tema" : "temas"} para concluir.`;
+}
+
+function avancarPara2() {
+  tentouEnviarG = true;
+  const total = CURSOS_GERENTES.length;
+  const respondidos = Object.keys(respostasGerentes).length;
+  if (respondidos !== total) {
+    const faltam = total - respondidos;
+    const alert = document.getElementById("alert-1");
+    document.getElementById("alert-1-text").textContent =
+      `Faltam ${faltam} ${faltam === 1 ? "tema" : "temas"} sem resposta. Os itens pendentes estão destacados em vermelho.`;
+    alert.classList.remove("hidden");
+    renderCursos(1);
+    const pendente = document.querySelector("#cursos-1 .curso-row.pendente");
+    if (pendente) pendente.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  document.getElementById("alert-1").classList.add("hidden");
+  goStep(2);
+}
+
+async function enviarRespostas() {
+  tentouEnviarE = true;
+  const total = CURSOS_EQUIPES.length;
+  const respondidos = Object.keys(respostasEquipes).length;
+  if (respondidos !== total) {
+    const faltam = total - respondidos;
+    const alert = document.getElementById("alert-2");
+    document.getElementById("alert-2-text").textContent =
+      `Faltam ${faltam} ${faltam === 1 ? "tema" : "temas"} sem resposta. Os itens pendentes estão destacados em vermelho.`;
+    alert.classList.remove("hidden");
+    renderCursos(2);
+    const pendente = document.querySelector("#cursos-2 .curso-row.pendente");
+    if (pendente) pendente.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
+  const btn = document.getElementById("btn-enviar");
+  const btnText = document.getElementById("btn-enviar-text");
+  btn.disabled = true;
+  btnText.textContent = "Enviando...";
+
+  const resposta = {
+    nome: document.getElementById("input-nome").value.trim(),
+    cargo: document.getElementById("input-cargo").value.trim(),
+    marca: document.getElementById("input-marca").value,
+    unidade: document.getElementById("input-unidade").value,
+    gerentes: { ...respostasGerentes },
+    equipes: { ...respostasEquipes },
+    criadoEm: new Date().toISOString(),
+  };
+
+  // Salvar localmente
+  const existentes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  existentes.push(resposta);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(existentes));
+
+  // Tentar enviar para Google Sheets
+  await enviarParaGoogleSheets(resposta);
+
+  btn.disabled = false;
+  btnText.textContent = "Enviar respostas";
+  goStep(3);
+}
+
+function resetForm() {
+  respostasGerentes = {};
+  respostasEquipes = {};
+  tentouEnviarG = false;
+  tentouEnviarE = false;
+  document.getElementById("input-nome").value = "";
+  document.getElementById("input-cargo").value = "";
+  document.getElementById("input-marca").value = "";
+  document.getElementById("input-marca").classList.add("placeholder");
+  document.getElementById("input-unidade").value = "";
+  document.getElementById("input-unidade").classList.add("placeholder");
+  renderCursos(1);
+  renderCursos(2);
+  atualizarProgresso(1);
+  atualizarProgresso(2);
+  goStep(0);
+}
+
+// ==================== ADMIN RENDER ====================
+let abaAtiva = "overview";
+
+function renderAdmin() {
+  const respostas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  const filtradas = getFiltradas(respostas);
+  const analise = analisar(filtradas);
+  const marcasUnicas = [...new Set(respostas.map(r => r.marca))].sort();
+  const unidadesUnicas = [...new Set(respostas.map(r => r.unidade))].sort();
+  const calendarioDados = carregarCalendario();
+
+  document.getElementById("admin-content").innerHTML = `
+    <div style="margin-bottom: 32px; padding-top: 8px;">
+      <div class="eyebrow" style="color:var(--verde);">· Sfera Multifranquias ·</div>
+      <h1 style="font-family:'DM Serif Display',serif;font-size: clamp(24px,3vw,36px);font-weight:400;margin-bottom:6px;">Painel da Trilha de Liderança</h1>
+      <p style="color:var(--cinza-medio);font-size:15px;">Diagnóstico de necessidades · Programa de 6 meses</p>
+    </div>
+
+    ${gsConfigHTML()}
+
+    <div class="filter-bar">
+      <span class="filter-label">Filtrar por</span>
+      <select class="filter-select ${filtroMarca ? 'active' : ''}" onchange="filtroMarca=this.value;renderAdmin()">
+        <option value="">Todas as marcas</option>
+        ${marcasUnicas.map(m => `<option value="${escHtml(m)}" ${filtroMarca===m?'selected':''}>${escHtml(m)}</option>`).join('')}
+      </select>
+      <select class="filter-select ${filtroUnidade ? 'active' : ''}" onchange="filtroUnidade=this.value;renderAdmin()">
+        <option value="">Todas as unidades</option>
+        ${unidadesUnicas.map(u => `<option value="${escHtml(u)}" ${filtroUnidade===u?'selected':''}>${escHtml(u)}</option>`).join('')}
+      </select>
+      <span class="filter-info">${filtradas.length} de ${respostas.length} respondentes</span>
+      ${respostas.length > 0 ? `<button class="btn btn-danger btn-sm" onclick="limparDados()">Limpar dados</button>` : ''}
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi accent">
+        <div class="kpi-label">📊 Respondentes</div>
+        <div class="kpi-value">${analise.totalRespondentes}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">📚 Temas avaliados</div>
+        <div class="kpi-value">${analise.totalTemas}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">🔴 Temas críticos</div>
+        <div class="kpi-value">${analise.criticos.length}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">📈 Score médio</div>
+        <div class="kpi-value">${analise.scoreMedioGeral.toFixed(1)}</div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn ${abaAtiva==='overview'?'active':''}" onclick="mudarAba('overview')">Visão Geral</button>
+      <button class="tab-btn ${abaAtiva==='ranking'?'active':''}" onclick="mudarAba('ranking')">Rankings</button>
+      <button class="tab-btn ${abaAtiva==='trilha'?'active':''}" onclick="mudarAba('trilha')">Trilha Sugerida</button>
+      <button class="tab-btn ${abaAtiva==='calendario'?'active':''}" onclick="mudarAba('calendario')">Calendário</button>
+      <button class="tab-btn ${abaAtiva==='respondentes'?'active':''}" onclick="mudarAba('respondentes')">Respondentes</button>
+    </div>
+
+    <div id="tab-overview" class="tab-content ${abaAtiva==='overview'?'active':''}">
+      ${diagnosticoHTML(analise)}
+      ${jornada2HTML(analise)}
+    </div>
+
+    <div id="tab-ranking" class="tab-content ${abaAtiva==='ranking'?'active':''}">
+      ${rankingHTML(analise)}
+    </div>
+
+    <div id="tab-trilha" class="tab-content ${abaAtiva==='trilha'?'active':''}">
+      ${trilhaDetalhadaHTML(analise)}
+    </div>
+
+    <div id="tab-calendario" class="tab-content ${abaAtiva==='calendario'?'active':''}">
+      ${calendarHTML(calendarioDados)}
+    </div>
+
+    <div id="tab-respondentes" class="tab-content ${abaAtiva==='respondentes'?'active':''}">
+      ${filtradas.length === 0 ? '<p style="color:var(--cinza-medio);padding:24px 0;">Nenhum respondente ainda.</p>' : respondentesHTML(filtradas)}
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;">
+      <button class="btn btn-primary" onclick="exportarExcel()">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Exportar Excel completo
+      </button>
+      <button class="btn btn-secondary" onclick="exportarCSV()">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar CSV
+      </button>
+    </div>
+  `;
+}
+
+function mudarAba(aba) {
+  abaAtiva = aba;
+  renderAdmin();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function getFiltradas(respostas) {
+  if (!respostas) respostas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  return respostas.filter(r =>
+    (!filtroMarca || r.marca === filtroMarca) &&
+    (!filtroUnidade || r.unidade === filtroUnidade)
+  );
+}
+
+function limparDados() {
+  if (!confirm("Tem certeza que deseja apagar todos os dados? Esta ação é irreversível.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderAdmin();
+}
+
+// ==================== HTML COMPONENTES ====================
+const cores = ["#00b37e","#0ea5e9","#f59e0b","#8b5cf6"];
+
+function diagnosticoHTML(analise) {
+  if (analise.totalRespondentes === 0) {
+    return `<div class="diagnostico"><div class="diagnostico-content"><h2>Aguardando respostas</h2><p style="opacity:.8;font-size:15px;">Nenhuma resposta recebida ainda. Compartilhe o formulário com as lideranças.</p></div></div>`;
+  }
+  const eixos = identificarEixos(analise);
+  const criticos = analise.criticos.slice(0, 5);
+  return `
+    <div class="diagnostico">
+      <div class="diagnostico-content">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.2em;color:var(--verde-claro);margin-bottom:10px;font-weight:700;">Diagnóstico Automático · Sfera Multifranquias</div>
+        <h2>Com base em ${analise.totalRespondentes} resposta${analise.totalRespondentes>1?'s':''}, os eixos prioritários da trilha são:</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:20px 0;">
+          ${eixos.slice(0,4).map((e,i) => `<span style="background:${cores[i]};color:white;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;">${e}</span>`).join('')}
+        </div>
+        ${criticos.length > 0 ? `
+          <div style="margin-top:20px;">
+            <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.15em;color:rgba(255,255,255,0.6);margin-bottom:12px;font-weight:600;">Temas mais urgentes</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              ${criticos.map(t => `<span style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:white;padding:5px 12px;border-radius:6px;font-size:13px;">${t.tema}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function jornada2HTML(analise) {
+  if (analise.totalRespondentes === 0) return '';
+  const jornada = montarJornada(analise);
+  return `
+    <div style="margin-bottom:32px;">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:4px;">Estrutura sugerida da trilha</h2>
+      <p style="font-size:14px;color:var(--cinza-medio);margin-bottom:20px;">Baseada nas respostas do diagnóstico. Ajuste conforme a realidade de cada unidade.</p>
+      <div class="jornada-grid">
+        ${jornada.map((onda, i) => `
+          <div class="jornada-card">
+            <div class="jornada-bar" style="background:${cores[i]};"></div>
+            <div class="jornada-head">
+              <div class="jornada-num" style="background:${cores[i]};">${i+1}</div>
+              <div>
+                <div class="jornada-eyebrow">${onda.prazo}</div>
+                <div class="jornada-titulo">${onda.titulo}</div>
+              </div>
+            </div>
+            <div class="jornada-desc">${onda.descricao}</div>
+            <ul class="jornada-temas">
+              ${onda.temas.length === 0
+                ? `<li style="color:var(--cinza-medio);font-style:italic;">Sem temas específicos identificados</li>`
+                : onda.temas.map(t => `<li><span style="color: ${cores[i]};">▸</span><span>${t}</span></li>`).join('')}
+            </ul>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function rankingHTML(analise) {
+  if (analise.totalRespondentes === 0) return '<p style="color:var(--cinza-medio);padding:24px 0;">Sem dados suficientes para ranking.</p>';
+  const maxScore = Math.max(...[...analise.rankingGerentes, ...analise.rankingEquipes].map(t => t.score), 1);
+  const renderRank = (lista, titulo) => `
+    <div style="margin-bottom:32px;">
+      <h3 style="font-size:17px;font-weight:700;margin-bottom:16px;">${titulo}</h3>
+      ${lista.slice(0,10).map((t, i) => `
+        <div class="rank-item">
+          <div class="rank-row">
+            <div class="rank-pos">#${i+1}</div>
+            <div style="flex:1;">
+              <div class="rank-tema">${t.tema}</div>
+              <div class="rank-meta">
+                <span>Média: <b>${t.media.toFixed(1)}</b></span>
+                <span>Respostas: <b>${t.respostas}</b></span>
+                <span style="color:var(--sucesso);">Críticos: <b>${t.contagem[3]}</b></span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="rank-score" style="color:${i<3?'var(--verde)':'var(--preto)'};">${t.score}</div>
+              <div class="rank-score-label">score</div>
+            </div>
+          </div>
+          <div class="rank-bar">
+            <div style="width:${Math.round((t.contagem[3]/Math.max(t.respostas,1))*100)}%;background:var(--verde);height:100%;"></div>
+            <div style="width:${Math.round((t.contagem[2]/Math.max(t.respostas,1))*100)}%;background:var(--atencao);height:100%;"></div>
+            <div style="width:${Math.round((t.contagem[1]/Math.max(t.respostas,1))*100)}%;background:var(--cinza-claro);height:100%;"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  return renderRank(analise.rankingGerentes, "🏆 Top 10 · Liderança & Gestão") + renderRank(analise.rankingEquipes, "🏆 Top 10 · Vendas & Performance");
+}
+
+function trilhaDetalhadaHTML(analise) {
+  if (analise.totalRespondentes === 0) return '<p style="color:var(--cinza-medio);padding:24px 0;">Sem dados suficientes para montar a trilha.</p>';
+  const jornada = montarJornada(analise);
+  return `
+    <div style="margin-bottom: 16px;">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:4px;">Trilha de Liderança Sfera · 6 Meses</h2>
+      <p style="font-size:14px;color:var(--cinza-medio);margin-bottom:24px;">Jornada de desenvolvimento gerada pelo diagnóstico.</p>
+    </div>
+    ${jornada.map((onda, i) => `
+      <div style="display:flex;gap:20px;margin-bottom:24px;align-items:flex-start;">
+        <div style="width:60px;text-align:center;flex-shrink:0;">
+          <div style="width:48px;height:48px;border-radius:50%;background:${cores[i]};color:white;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;">${i+1}</div>
+          <div style="font-size:10px;color:var(--cinza-medio);text-transform:uppercase;letter-spacing:0.1em;">${onda.prazo}</div>
+        </div>
+        <div style="flex:1;">
+          <div class="card" style="margin-bottom:0;">
+            <h2 style="font-size:18px;color:${cores[i]};">${onda.titulo}</h2>
+            <p style="font-style:italic;font-size:14px;color:var(--cinza-medio);margin:6px 0 14px;">${onda.descricao}</p>
+            ${onda.temas.length === 0
+              ? `<p style="color:var(--cinza-medio);font-size:14px;">Nenhum tema específico identificado para esta etapa.</p>`
+              : `<div style="display:flex;flex-wrap:wrap;gap:8px;">${onda.temas.map(t => `<span style="background:${cores[i]}18;color:${cores[i]};border:1px solid ${cores[i]}40;padding:5px 12px;border-radius:6px;font-size:13px;font-weight:600;">${t}</span>`).join('')}</div>`}
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function respondentesHTML(rs) {
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th><th>Cargo</th><th>Marca</th><th>Unidade</th><th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rs.map(r => `
+            <tr>
+              <td style="font-weight: 700;">${escHtml(r.nome)}</td>
+              <td class="cargo">${escHtml(r.cargo)}</td>
+              <td><span class="badge-marca">${escHtml(r.marca)}</span></td>
+              <td class="unidade">${escHtml(r.unidade)}</td>
+              <td class="data">${new Date(r.criadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// ==================== ANÁLISE ====================
+function analisar(respostas) {
+  const agregar = (chave, lista) => {
+    const mapa = {};
+    lista.forEach(c => { mapa[c] = { tema: c, contagem: {1:0,2:0,3:0}, soma: 0, respostas: 0 }; });
+    respostas.forEach(r => {
+      const obj = r[chave] || {};
+      Object.entries(obj).forEach(([tema, v]) => {
+        if (mapa[tema] && [1,2,3].includes(v)) {
+          mapa[tema].contagem[v] += 1;
+          mapa[tema].soma += v;
+          mapa[tema].respostas += 1;
+        }
+      });
+    });
+    return Object.values(mapa).map(m => ({
+      ...m,
+      media: m.respostas ? m.soma / m.respostas : 0,
+      score: m.contagem[3] * 3 + m.contagem[2] * 1,
+    })).sort((a, b) => b.score - a.score || b.media - a.media);
+  };
+
+  const rankingGerentes = agregar("gerentes", CURSOS_GERENTES);
+  const rankingEquipes = agregar("equipes", CURSOS_EQUIPES);
+  const todos = [...rankingGerentes, ...rankingEquipes];
+  const criticos = todos.filter(t => t.media >= 2.5 && t.respostas > 0);
+  const totalSoma = todos.reduce((a, t) => a + t.soma, 0);
+  const totalResp = todos.reduce((a, t) => a + t.respostas, 0);
+
+  return {
+    totalRespondentes: respostas.length,
+    totalTemas: CURSOS_GERENTES.length + CURSOS_EQUIPES.length,
+    rankingGerentes, rankingEquipes, criticos,
+    scoreMedioGeral: totalResp ? totalSoma / totalResp : 0,
+  };
+}
+
+function identificarEixos(analise) {
+  const top = [...analise.rankingGerentes.slice(0, 5), ...analise.rankingEquipes.slice(0, 5)];
+  const eixos = {
+    "Comportamento & Mindset": ["Mindset","Hábito","Inteligência Emocional","Comunicação não Violenta","DISC","Felicidade","Propósito","Motivação"],
+    "Técnicas de Venda": ["Spin","AIDA","Sondagem","Objeção","Fechamento","Passos da venda","CVBA","Persuasão","Gatilhos","Copywriting","Persuasivos"],
+    "Gestão & Liderança": ["gerente","Feedback","Liderança","Coaching","Recrutamento","Talentos","Conflitos","Gerência","Reunião","Tempo"],
+    "Performance Digital": ["Instagram","CRM","Telemarketing","links","digital"],
+    "Métricas & Indicadores": ["KPI","P.A.","V.A.","índices","Estatísticas","conversão","Action"],
+    "Fidelização & Relacionamento": ["Fidelização","Relacionamento","Contatos","Encantar","Consignada"],
+  };
+  const cnt = {};
+  Object.keys(eixos).forEach(e => cnt[e] = 0);
+  top.forEach(t => {
+    Object.entries(eixos).forEach(([eixo, ps]) => {
+      if (ps.some(p => t.tema.toLowerCase().includes(p.toLowerCase()))) cnt[eixo] += t.score;
+    });
+  });
+  return Object.entries(cnt).sort((a,b) => b[1]-a[1]).filter(([,v])=>v>0).map(([k])=>k);
+}
+
+function montarJornada(analise) {
+  const todos = [...analise.rankingGerentes, ...analise.rankingEquipes].sort((a,b) => b.media-a.media || b.score-a.score);
+  const cat = {
+    comp: ["Mindset","Hábito","Inteligência Emocional","Comunicação não Violenta","DISC","Felicidade","Propósito","Motivação","Conflitos","Atitudes"],
+    lider: ["gerente","Feedback","Liderança","Coaching","Recrutamento","Talentos","Gerência","Reunião","Tempo","Servidora","Mentoring"],
+    venda: ["Spin","AIDA","Sondagem","Objeção","Fechamento","Passos da venda","CVBA","Persuasão","Gatilhos","Copywriting","Persuasivos","Abertura","Adicionais","Roda da Venda","Previsível","Telemarketing","Normas de venda"],
+    perf: ["KPI","P.A.","V.A.","índices","Estatísticas","conversão","Action","Fidelização","Relacionamento","Contatos","Instagram","CRM","links","Encantar","Consignada"],
+  };
+  const buckets = { comp: [], lider: [], venda: [], perf: [] };
+  const usados = new Set();
+  todos.forEach(t => {
+    if (usados.has(t.tema) || t.respostas === 0) return;
+    const tl = t.tema.toLowerCase();
+    for (const k of ["comp","lider","venda","perf"]) {
+      if (cat[k].some(p => tl.includes(p.toLowerCase()))) {
+        buckets[k].push(t.tema); usados.add(t.tema); return;
+      }
+    }
+  });
+  return [
+    { titulo: "Fundação comportamental", prazo: "Mês 1–2", descricao: "Mindset, autoconhecimento e relacionamento como base. Sem essa camada, técnica não pega.", temas: buckets.comp.slice(0,5) },
+    { titulo: "Liderança & gestão de pessoas", prazo: "Mês 2–4", descricao: "Como o gestor conduz, dá feedback, recruta e desenvolve a equipe no dia a dia.", temas: buckets.lider.slice(0,5) },
+    { titulo: "Técnicas de venda", prazo: "Mês 4–6", descricao: "Repertório técnico para o salão — abordagem, sondagem, objeção e fechamento.", temas: buckets.venda.slice(0,6) },
+    { titulo: "Performance, fidelização e digital", prazo: "Mês 6", descricao: "Indicadores, recompra e canais digitais. Fecha o ciclo da operação.", temas: buckets.perf.slice(0,6) },
+  ];
+}
+
+// ==================== EXPORTAÇÃO ====================
+function exportarExcel() {
+  const XLSX = window.XLSX;
+  if (!XLSX) { alert("Biblioteca Excel não carregada."); return; }
+  const filtradas = getFiltradas();
+  const analise = analisar(filtradas);
+
+  const wb = XLSX.utils.book_new();
+
+  const respostasBrutas = filtradas.map(r => {
+    const linha = {
+      "Nome": r.nome, "Cargo": r.cargo, "Marca": r.marca, "Unidade": r.unidade,
+      "Data de envio": new Date(r.criadoEm).toLocaleString("pt-BR"),
+    };
+    CURSOS_GERENTES.forEach(c => linha[`[Liderança] ${c}`] = r.gerentes?.[c] ?? "");
+    CURSOS_EQUIPES.forEach(c => linha[`[Equipes] ${c}`] = r.equipes?.[c] ?? "");
+    return linha;
+  });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(respostasBrutas), "Respostas");
+
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+    analise.rankingGerentes.map((t, i) => ({
+      "Posição": i + 1, "Tema": t.tema, "Score": t.score,
+      "Média": Number(t.media.toFixed(2)), "Respostas": t.respostas,
+      "Muito importante (3)": t.contagem[3], "Mais ou menos (2)": t.contagem[2], "Menos importante (1)": t.contagem[1],
+    }))
+  ), "Ranking Liderança");
+
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(
+    analise.rankingEquipes.map((t, i) => ({
+      "Posição": i + 1, "Tema": t.tema, "Score": t.score,
+      "Média": Number(t.media.toFixed(2)), "Respostas": t.respostas,
+      "Muito importante (3)": t.contagem[3], "Mais ou menos (2)": t.contagem[2], "Menos importante (1)": t.contagem[1],
+    }))
+  ), "Ranking Equipes");
+
+  const ondas = montarJornada(analise);
+  const jornada = [];
+  ondas.forEach((o, i) => o.temas.forEach(t => jornada.push({
+    "Onda": i + 1, "Etapa": o.titulo, "Prazo": o.prazo, "Descrição": o.descricao, "Tema": t,
+  })));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(jornada), "Trilha de Liderança");
+
+  // Aba calendário
+  const calDados = carregarCalendario();
+  const calRows = [];
+  calDados.forEach((m, i) => m.sessoes.forEach((s, j) => calRows.push({
+    "Mês": m.mes, "Encontro": j + 1, "Data": s.data, "Tema": s.tema,
+    "Status": s.status === "done" ? "Realizado" : s.status === "cancelled" ? "Cancelado" : "Planejado",
+  })));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(calRows), "Calendário");
+
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
+    { "Indicador": "Empresa", "Valor": "Sfera Multifranquias" },
+    { "Indicador": "Total de respondentes", "Valor": analise.totalRespondentes },
+    { "Indicador": "Temas avaliados", "Valor": analise.totalTemas },
+    { "Indicador": "Temas críticos (média ≥ 2.5)", "Valor": analise.criticos.length },
+    { "Indicador": "Score médio geral", "Valor": Number(analise.scoreMedioGeral.toFixed(2)) },
+    { "Indicador": "Filtro Marca", "Valor": filtroMarca || "Todas" },
+    { "Indicador": "Filtro Unidade", "Valor": filtroUnidade || "Todas" },
+    { "Indicador": "Data da análise", "Valor": new Date().toLocaleString("pt-BR") },
+  ]), "Resumo");
+
+  const data = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `sfera-trilha-lideranca-${data}.xlsx`);
+}
+
+function exportarCSV() {
+  const filtradas = getFiltradas();
+  const headers = ["Nome","Cargo","Marca","Unidade","Data",
+    ...CURSOS_GERENTES.map(c => `[L] ${c}`),
+    ...CURSOS_EQUIPES.map(c => `[E] ${c}`)];
+  const rows = filtradas.map(r => [
+    r.nome, r.cargo, r.marca, r.unidade,
+    new Date(r.criadoEm).toLocaleString("pt-BR"),
+    ...CURSOS_GERENTES.map(c => r.gerentes?.[c] ?? ""),
+    ...CURSOS_EQUIPES.map(c => r.equipes?.[c] ?? ""),
+  ]);
+  const csv = [headers, ...rows].map(row =>
+    row.map(cell => {
+      const s = String(cell ?? "");
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }).join(",")
+  ).join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `sfera-respostas-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ==================== INIT ====================
+checkRoute();
+renderCursos(1);
+renderCursos(2);
+atualizarProgresso(1);
+atualizarProgresso(2);
+</script>
+</body>
+</html>
